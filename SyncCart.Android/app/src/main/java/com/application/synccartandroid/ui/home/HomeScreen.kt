@@ -63,6 +63,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.application.synccartandroid.data.remote.NecessityResponseDto
 import com.application.synccartandroid.data.remote.NecessityStates
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 
 private enum class ShoppingFilter(val label: String) {
     PENDING("Pendientes"),
@@ -77,6 +81,8 @@ fun HomeScreen(
     userEmail: String,
     onRefresh: () -> Unit,
     onCreateNecessity: (name: String, onCreated: () -> Unit) -> Unit,
+    onMarkAsPurchased: (necessityId: Int) -> Unit,
+    onDeleteNecessity: (necessityId: Int) -> Unit,
     onClearError: () -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -210,32 +216,33 @@ fun HomeScreen(
 
             // 3. Filtros rápidos
             item(key = "filter_row") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    ShoppingFilter.entries.forEach { filter ->
+                    ShoppingFilter.entries.forEachIndexed { index, filter ->
                         val count = when (filter) {
                             ShoppingFilter.PENDING -> pendingCount
                             ShoppingFilter.ALL -> totalCount
                             ShoppingFilter.PURCHASED -> purchasedCount
                         }
-                        val isSelected = selectedFilter == filter
 
-                        FilterChip(
-                            selected = isSelected,
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = ShoppingFilter.entries.size
+                            ),
                             onClick = { selectedFilter = filter },
-                            label = { Text("${filter.label} ($count)") },
-                            leadingIcon = if (isSelected) {
-                                {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            } else null
+                            selected = selectedFilter == filter,
+                            icon = {}, // Oculta el check para aprovechar todo el ancho
+                            label = {
+                                Text(
+                                    text = "${filter.label} ($count)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         )
                     }
                 }
@@ -269,6 +276,9 @@ fun HomeScreen(
                     ) { item ->
                         ShoppingItemCard(
                             item = item,
+                            isUpdating = item.idNecessity in uiState.updatingIds,
+                            onMarkAsPurchased = { onMarkAsPurchased(item.idNecessity) },
+                            onDelete = { onDeleteNecessity(item.idNecessity) },
                             modifier = Modifier.animateItem()
                         )
                     }
@@ -377,12 +387,20 @@ private fun ShoppingSummaryCard(
 @Composable
 private fun ShoppingItemCard(
     item: NecessityResponseDto,
+    isUpdating: Boolean,
+    onMarkAsPurchased: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val creatorLabel = item.creationUserEmail?.substringBefore("@")
+    val buyerLabel = item.userGetEmail?.substringBefore("@")
+
     val subtitle = buildString {
         if (!item.stateName.isNullOrBlank()) append(item.stateName)
-        if (!creatorLabel.isNullOrBlank()) {
+        if (item.isPurchased && !buyerLabel.isNullOrBlank()) {
+            if (isNotEmpty()) append(" · ")
+            append("Pagado por $buyerLabel")
+        } else if (!creatorLabel.isNullOrBlank()) {
             if (isNotEmpty()) append(" · ")
             append("Añadido por $creatorLabel")
         }
@@ -400,15 +418,35 @@ private fun ShoppingItemCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .padding(
+                    start = 12.dp,
+                    end = if (item.isPurchased) 16.dp else 4.dp,
+                    top = 12.dp,
+                    bottom = 12.dp
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(
-                checked = item.isPurchased,
-                onCheckedChange = null // Listo para conectar el endpoint de actualizar estado
-            )
+            if (isUpdating) {
+                Box(
+                    modifier = Modifier.size(48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.5.dp
+                    )
+                }
+            } else {
+                Checkbox(
+                    checked = item.isPurchased,
+                    enabled = !item.isPurchased,
+                    onCheckedChange = { checked ->
+                        if (checked) onMarkAsPurchased()
+                    }
+                )
+            }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -433,6 +471,19 @@ private fun ShoppingItemCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            if (!item.isPurchased) {
+                IconButton(
+                    onClick = onDelete,
+                    enabled = !isUpdating
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = "Eliminar producto",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -608,7 +659,9 @@ private fun HomeScreenPreview() {
             onRefresh = {},
             onCreateNecessity = { _, _ -> },
             onClearError = {},
-            onLogoutClick = {}
+            onLogoutClick = {},
+            onMarkAsPurchased = {},
+            onDeleteNecessity = {}
         )
     }
 }

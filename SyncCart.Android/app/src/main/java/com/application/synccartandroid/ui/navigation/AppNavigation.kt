@@ -217,6 +217,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             onCreated = onCreated
                         )
                     },
+                    onMarkAsPurchased = { necessityId ->
+                        homeViewModel.markAsPurchased(
+                            necessityId = necessityId,
+                            userId = key.userId,
+                            houseId = key.houseId
+                        )
+                    },
+                    onDeleteNecessity = homeViewModel::deleteNecessity,
                     onClearError = homeViewModel::clearError,
                     onLogoutClick = {
                         backStack.clear()

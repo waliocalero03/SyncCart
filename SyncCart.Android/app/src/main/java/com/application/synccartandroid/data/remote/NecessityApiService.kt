@@ -6,9 +6,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
+import retrofit2.http.PATCH
+import retrofit2.http.Path
 
 object NecessityStates {
     // Ajusta estos números a los IDs reales de tu tabla de estados en la BD
@@ -82,8 +85,20 @@ interface NecessityApiService {
         @Query("idHouse") idHouse: Int?
     ): Response<List<NecessityResponseDto>>
 
-    @POST("api/necessity")
+    @POST("api/necessities")
     suspend fun createNecessity(
         @Body request: CreateNecessityRequest
     ): Response<NecessityResponseDto>
+
+    @PATCH("api/Necessities/{id}/assign")
+    suspend fun assignUser(
+        @Path("id") id: Int,
+        @Body idUserGet: Int
+    ): Response<Unit>
+
+    @DELETE("api/Necessities/{id}")
+    suspend fun deleteNecessity(
+        @Path("id") id: Int
+    ): Response<Unit>
+
 }

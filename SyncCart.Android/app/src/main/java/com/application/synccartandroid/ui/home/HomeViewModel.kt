@@ -18,6 +18,7 @@ data class HomeUiState(
     val items: List<NecessityResponseDto> = emptyList(),
     val isLoading: Boolean = false,
     val isCreating: Boolean = false,
+    val updatingIds: Set<Int> = emptySet(),
     val errorMessage: String? = null
 ) {
     val houseName: String?
@@ -122,7 +123,120 @@ class HomeViewModel(
         }
     }
 
+    fun markAsPurchased(
+        necessityId: Int,
+        userId: Int,
+        houseId: Int
+    ) {
+        if (necessityId in _uiState.value.updatingIds) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    updatingIds = it.updatingIds + necessityId,
+                    errorMessage = null
+                )
+            }
+
+            try {
+                val response = necessityApi.assignUser(
+                    id = necessityId,
+                    idUserGet = userId
+                )
+
+                if (response.isSuccessful) {
+                    // Como devuelve 204 NoContent, recargamos la lista para traer estado y comprador actualizados
+                    val listResponse = necessityApi.getNecessities(idHouse = houseId)
+                    if (listResponse.isSuccessful) {
+                        _uiState.update { state ->
+                            state.copy(
+                                items = listResponse.body().orEmpty(),
+                                updatingIds = state.updatingIds - necessityId
+                            )
+                        }
+                    } else {
+                        // Respaldo local si el PATCH funcionó pero falló la recarga
+                        _uiState.update { state ->
+                            state.copy(
+                                items = state.items.map { item ->
+                                    if (item.idNecessity == necessityId) {
+                                        item.copy(
+                                            idState = NecessityStates.PURCHASED,
+                                            idUserGet = userId
+                                        )
+                                    } else {
+                                        item
+                                    }
+                                },
+                                updatingIds = state.updatingIds - necessityId
+                            )
+                        }
+                    }
+                } else {
+                    _uiState.update { state ->
+                        state.copy(
+                            updatingIds = state.updatingIds - necessityId,
+                            errorMessage = "No se pudo marcar como pagado (código ${response.code()})"
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { state ->
+                    state.copy(
+                        updatingIds = state.updatingIds - necessityId,
+                        errorMessage = "Error de conexión: ${e.localizedMessage ?: "revisa el servidor"}"
+                    )
+                }
+            }
+        }
+    }
+
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
     }
+
+    fun deleteNecessity(necessityId: Int) {
+        if (necessityId in _uiState.value.updatingIds) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    updatingIds = it.updatingIds + necessityId,
+                    errorMessage = null
+                )
+            }
+
+            try {
+                val response = necessityApi.deleteNecessity(id = necessityId)
+
+                if (response.isSuccessful) {
+                    _uiState.update { state ->
+                        state.copy(
+                            items = state.items.filterNot { it.idNecessity == necessityId },
+                            updatingIds = state.updatingIds - necessityId
+                        )
+                    }
+                } else {
+                    _uiState.update { state ->
+                        state.copy(
+                            updatingIds = state.updatingIds - necessityId,
+                            errorMessage = "No se pudo eliminar el producto (código ${response.code()})"
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { state ->
+                    state.copy(
+                        updatingIds = state.updatingIds - necessityId,
+                        errorMessage = "Error de conexión: ${e.localizedMessage ?: "revisa el servidor"}"
+                    )
+                }
+            }
+        }
+    }
+
 }
