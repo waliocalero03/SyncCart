@@ -1,10 +1,19 @@
 package com.application.synccartandroid.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -12,6 +21,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.application.synccartandroid.data.local.SessionManager
 import com.application.synccartandroid.ui.home.HomeScreen
 import com.application.synccartandroid.ui.home.HomeViewModel
 import com.application.synccartandroid.ui.house.HouseSetupScreen
@@ -21,6 +31,8 @@ import com.application.synccartandroid.ui.login.LoginViewModel
 import com.application.synccartandroid.ui.register.RegisterScreen
 import com.application.synccartandroid.ui.register.RegisterViewModel
 import com.application.synccartandroid.ui.welcome.WelcomeScreen
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -47,7 +59,51 @@ data class HomeRoute(
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(WelcomeRoute)
+    val context = LocalContext.current
+    val sessionManager = remember(context) { SessionManager(context.applicationContext) }
+    var startRoute by remember { mutableStateOf<NavKey?>(null) }
+
+    LaunchedEffect(sessionManager) {
+        val session = sessionManager.sessionFlow.first()
+        startRoute = when {
+            session == null -> WelcomeRoute
+            session.houseId == null -> HouseSetupRoute(
+                userId = session.userId,
+                userEmail = session.userEmail
+            )
+            else -> HomeRoute(
+                userId = session.userId,
+                userEmail = session.userEmail,
+                houseId = session.houseId
+            )
+        }
+    }
+
+    val resolvedStartRoute = startRoute
+    if (resolvedStartRoute == null) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    } else {
+        AppNavHost(
+            startRoute = resolvedStartRoute,
+            sessionManager = sessionManager,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun AppNavHost(
+    startRoute: NavKey,
+    sessionManager: SessionManager,
+    modifier: Modifier = Modifier
+) {
+    val backStack = rememberNavBackStack(startRoute)
+    val scope = rememberCoroutineScope()
 
     NavDisplay(
         backStack = backStack,
@@ -84,22 +140,29 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             email = email,
                             password = password,
                             onSuccess = { userId, loggedEmail, houseId ->
-                                backStack.clear()
-                                if (houseId == null) {
-                                    backStack.add(
-                                        HouseSetupRoute(
-                                            userId = userId,
-                                            userEmail = loggedEmail
-                                        )
+                                scope.launch {
+                                    sessionManager.saveSession(
+                                        userId = userId,
+                                        email = loggedEmail,
+                                        houseId = houseId
                                     )
-                                } else {
-                                    backStack.add(
-                                        HomeRoute(
-                                            userId = userId,
-                                            userEmail = loggedEmail,
-                                            houseId = houseId
+                                    backStack.clear()
+                                    if (houseId == null) {
+                                        backStack.add(
+                                            HouseSetupRoute(
+                                                userId = userId,
+                                                userEmail = loggedEmail
+                                            )
                                         )
-                                    )
+                                    } else {
+                                        backStack.add(
+                                            HomeRoute(
+                                                userId = userId,
+                                                userEmail = loggedEmail,
+                                                houseId = houseId
+                                            )
+                                        )
+                                    }
                                 }
                             }
                         )
@@ -131,13 +194,20 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             email = email,
                             password = password,
                             onSuccess = { userId, registeredEmail ->
-                                backStack.clear()
-                                backStack.add(
-                                    HouseSetupRoute(
+                                scope.launch {
+                                    sessionManager.saveSession(
                                         userId = userId,
-                                        userEmail = registeredEmail
+                                        email = registeredEmail,
+                                        houseId = null
                                     )
-                                )
+                                    backStack.clear()
+                                    backStack.add(
+                                        HouseSetupRoute(
+                                            userId = userId,
+                                            userEmail = registeredEmail
+                                        )
+                                    )
+                                }
                             }
                         )
                     },
@@ -164,14 +234,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             userId = key.userId,
                             houseName = houseName,
                             onSuccess = { houseId ->
-                                backStack.clear()
-                                backStack.add(
-                                    HomeRoute(
-                                        userId = key.userId,
-                                        userEmail = key.userEmail,
-                                        houseId = houseId
+                                scope.launch {
+                                    sessionManager.updateHouseId(houseId)
+                                    backStack.clear()
+                                    backStack.add(
+                                        HomeRoute(
+                                            userId = key.userId,
+                                            userEmail = key.userEmail,
+                                            houseId = houseId
+                                        )
                                     )
-                                )
+                                }
                             }
                         )
                     },
@@ -180,14 +253,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             userId = key.userId,
                             code = inviteCode,
                             onSuccess = { houseId ->
-                                backStack.clear()
-                                backStack.add(
-                                    HomeRoute(
-                                        userId = key.userId,
-                                        userEmail = key.userEmail,
-                                        houseId = houseId
+                                scope.launch {
+                                    sessionManager.updateHouseId(houseId)
+                                    backStack.clear()
+                                    backStack.add(
+                                        HomeRoute(
+                                            userId = key.userId,
+                                            userEmail = key.userEmail,
+                                            houseId = houseId
+                                        )
                                     )
-                                )
+                                }
                             }
                         )
                     },
@@ -227,8 +303,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     onDeleteNecessity = homeViewModel::deleteNecessity,
                     onClearError = homeViewModel::clearError,
                     onLogoutClick = {
-                        backStack.clear()
-                        backStack.add(WelcomeRoute)
+                        scope.launch {
+                            sessionManager.clearSession()
+                            backStack.clear()
+                            backStack.add(WelcomeRoute)
+                        }
                     }
                 )
             }
