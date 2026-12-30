@@ -1,3 +1,133 @@
 <resources>
-    <string name="app_name">SyncCart.Android</string>
+    <string name="app_name">SyncCart</string>
+
+    <!-- Common -->
+    <string name="common_back">Volver</string>
+    <string name="common_retry">Reintentar</string>
+    <string name="common_show_password">Mostrar</string>
+    <string name="common_hide_password">Ocultar</string>
+    <string name="common_email_label">Correo electrónico</string>
+    <string name="common_email_placeholder">ejemplo@correo.com</string>
+    <string name="common_password_label">Contraseña</string>
+
+    <!-- Validation -->
+    <string name="error_email_empty">Introduce tu correo electrónico</string>
+    <string name="error_email_invalid">El formato del correo no es válido</string>
+    <string name="error_password_empty">Introduce una contraseña</string>
+    <string name="error_password_too_short">Debe tener al menos 6 caracteres</string>
+    <string name="error_confirm_password_empty">Repite la contraseña</string>
+    <string name="error_passwords_mismatch">Las contraseñas no coinciden</string>
+
+    <!-- Login -->
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_subtitle">Accede a tu cuenta para ver las compras pendientes de tu casa.</string>
+    <string name="login_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="login_button">Entrar</string>
+    <string name="login_loading">Iniciando sesión&#8230;</string>
+    <string name="login_no_account">¿No tienes cuenta? Regístrate</string>
+    <string name="login_back_cd">Volver a inicio</string>
+
+    <!-- Welcome -->
+    <string name="welcome_title">MiHogar</string>
+    <string name="welcome_subtitle">Organiza las tareas, las compras y los recordatorios de tu casa en un solo lugar.</string>
+    <string name="welcome_feature1_title">Tareas repartidas</string>
+    <string name="welcome_feature1_desc">Asigna limpiezas y recados sin olvidar nada.</string>
+    <string name="welcome_feature2_title">Lista de la compra</string>
+    <string name="welcome_feature2_desc">Apunta lo que falta en la despensa al instante.</string>
+    <string name="welcome_feature3_title">Avisos y recibos</string>
+    <string name="welcome_feature3_desc">Recibe alertas antes de que venzan facturas.</string>
+    <string name="welcome_login_button">Entrar</string>
+    <string name="welcome_register_button">¿Aún no tienes cuenta? Crear una</string>
+    <string name="welcome_logo_cd">Logotipo de MiHogar</string>
+
+    <!-- Register -->
+    <string name="register_title">Crear cuenta</string>
+    <string name="register_subtitle">Regístrate con tu correo para empezar a organizar tus compras.</string>
+    <string name="register_confirm_password_label">Repetir contraseña</string>
+    <string name="register_button">Crear cuenta</string>
+    <string name="register_loading">Creando cuenta&#8230;</string>
+    <string name="register_already_have_account">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- House Setup -->
+    <string name="house_setup_title">Configura tu casa</string>
+    <string name="house_setup_subtitle">Crea un hogar nuevo o únete al de tu familia para compartir la lista de la compra.</string>
+    <string name="house_setup_mode_create">Crear casa</string>
+    <string name="house_setup_mode_join">Unirme a una</string>
+    <string name="house_setup_name_label">Nombre de la casa</string>
+    <string name="house_setup_name_placeholder">Ej. Casa Centro, Piso Familia...</string>
+    <string name="house_setup_name_helper">Podrás invitar a más personas después.</string>
+    <string name="house_setup_name_empty">Escribe un nombre para tu casa</string>
+    <string name="house_setup_name_too_short">Debe tener al menos 3 caracteres</string>
+    <string name="house_setup_code_label">Código de invitación</string>
+    <string name="house_setup_code_placeholder">Ej. HOGAR-4829</string>
+    <string name="house_setup_code_helper">Pide el código a alguien que ya esté en la casa.</string>
+    <string name="house_setup_code_empty">Introduce el código de la casa</string>
+    <string name="house_setup_code_too_short">El código es demasiado corto</string>
+    <string name="house_setup_button_create">Crear casa y continuar</string>
+    <string name="house_setup_button_join">Unirme y continuar</string>
+    <string name="house_setup_loading_create">Creando casa...</string>
+    <string name="house_setup_loading_join">Uniéndote...</string>
+
+    <!-- Home -->
+    <string name="home_default_title">Mis compras</string>
+    <string name="home_greeting">Hola, %1$s</string>
+    <string name="home_action_refresh">Actualizar lista</string>
+    <string name="home_action_logout">Cerrar sesión</string>
+    <string name="home_fab_add">Añadir compra</string>
+
+    <string name="home_filter_pending">Pendientes</string>
+    <string name="home_filter_all">Todas</string>
+    <string name="home_filter_purchased">Compradas</string>
+    <string name="home_filter_with_count">%1$s (%2$d)</string>
+
+    <string name="home_summary_all_purchased">Todo comprado</string>
+    <plurals name="home_summary_pending">
+        <item quantity="one">%1$d compra pendiente</item>
+        <item quantity="other">%1$d compras pendientes</item>
+    </plurals>
+    <string name="home_summary_completed_progress">%1$d de %2$d artículos completados</string>
+
+    <string name="home_item_paid_by">Pagado por %1$s</string>
+    <string name="home_item_added_by">Añadido por %1$s</string>
+    <string name="home_item_delete_cd">Eliminar producto</string>
+
+    <string name="home_empty_pending_title">¡Sin compras pendientes!</string>
+    <string name="home_empty_pending_subtitle">Pulsa \"Añadir compra\" cuando necesites algo para casa.</string>
+    <string name="home_empty_all_title">Tu lista está vacía</string>
+    <string name="home_empty_all_subtitle">Añade tu primer producto para empezar a organizar tus compras.</string>
+    <string name="home_empty_purchased_title">Nada comprado todavía</string>
+    <string name="home_empty_purchased_subtitle">Aquí aparecerán los artículos que ya se hayan comprado.</string>
+
+    <string name="home_add_sheet_title">Nueva compra</string>
+    <string name="home_add_sheet_label">Producto</string>
+    <string name="home_add_sheet_placeholder">Ej. Leche entera, aceite de oliva...</string>
+    <string name="home_add_sheet_error_empty">Escribe el nombre del producto</string>
+    <string name="home_add_sheet_saving">Guardando...</string>
+    <string name="home_add_sheet_save">Guardar en pendientes</string>
+
+    <!-- API & Network Errors (used by ViewModels) -->
+    <string name="error_network_generic">revisa tu conexión</string>
+    <string name="error_network_server">revisa el servidor</string>
+    <string name="error_cannot_connect">No se pudo conectar con el servidor: %1$s</string>
+    <string name="error_connection_generic">Error de conexión: %1$s</string>
+
+    <string name="error_login_invalid_credentials">Correo o contraseña incorrectos</string>
+    <string name="error_login_failed">No se pudo iniciar sesión (código %1$d)</string>
+    <string name="error_login_user_read">Sesión iniciada, pero no se pudieron leer los datos del usuario</string>
+
+    <string name="error_register_check_email">Error al comprobar el correo (código %1$d)</string>
+    <string name="error_register_email_taken">Este correo electrónico ya está registrado</string>
+    <string name="error_register_create_failed">No se pudo crear la cuenta (código %1$d)</string>
+    <string name="error_register_user_id">Cuenta creada, pero no se pudo obtener el ID de usuario</string>
+
+    <string name="error_house_not_found">No existe ninguna casa con ese código</string>
+    <string name="error_house_search_failed">Error al buscar la casa (código %1$d)</string>
+    <string name="error_house_create_failed">No se pudo crear la casa (código %1$d)</string>
+    <string name="error_house_assign_failed">No se pudo asignar la casa a tu usuario (código %1$d)</string>
+
+    <string name="error_necessity_load_failed">No se pudieron cargar las compras (código %1$d)</string>
+    <string name="error_necessity_create_failed">No se pudo guardar el producto (código %1$d)</string>
+    <string name="error_necessity_save_connection">Error al guardar: %1$s</string>
+    <string name="error_necessity_purchase_failed">No se pudo marcar como pagado (código %1$d)</string>
+    <string name="error_necessity_delete_failed">No se pudo eliminar el producto (código %1$d)</string>
 </resources>

@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +60,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.application.synccartandroid.R
+
+private const val MIN_PASSWORD_LENGTH = 6
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,25 +96,25 @@ fun RegisterScreen(
     }
 
     val emailError = when {
-        uiState.isEmailTaken -> uiState.errorMessage
-        showValidationErrors && emailText.isEmpty() -> "Introduce tu correo electrónico"
+        uiState.isEmailTaken -> uiState.errorMessage?.asString()
+        showValidationErrors && emailText.isEmpty() -> stringResource(R.string.error_email_empty)
         showValidationErrors && !Patterns.EMAIL_ADDRESS.matcher(emailText).matches() ->
-            "El formato del correo no es válido"
+            stringResource(R.string.error_email_invalid)
         else -> null
     }
 
     val passwordError = if (showValidationErrors) {
         when {
-            passwordText.isEmpty() -> "Introduce una contraseña"
-            passwordText.length < 6 -> "Debe tener al menos 6 caracteres"
+            passwordText.isEmpty() -> stringResource(R.string.error_password_empty)
+            passwordText.length < MIN_PASSWORD_LENGTH -> stringResource(R.string.error_password_too_short)
             else -> null
         }
     } else null
 
     val confirmPasswordError = if (showValidationErrors) {
         when {
-            confirmPasswordText.isEmpty() -> "Repite la contraseña"
-            confirmPasswordText != passwordText -> "Las contraseñas no coinciden"
+            confirmPasswordText.isEmpty() -> stringResource(R.string.error_confirm_password_empty)
+            confirmPasswordText != passwordText -> stringResource(R.string.error_passwords_mismatch)
             else -> null
         }
     } else null
@@ -146,7 +150,7 @@ fun RegisterScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Volver"
+                            contentDescription = stringResource(R.string.common_back)
                         )
                     }
                 },
@@ -184,7 +188,7 @@ fun RegisterScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = "Crear cuenta",
+                    text = stringResource(R.string.register_title),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -193,7 +197,7 @@ fun RegisterScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "Regístrate con tu correo para empezar a organizar tus compras.",
+                    text = stringResource(R.string.register_subtitle),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -206,8 +210,8 @@ fun RegisterScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentType = ContentType.EmailAddress },
-                    label = { Text("Correo electrónico") },
-                    placeholder = { Text("ejemplo@correo.com") },
+                    label = { Text(stringResource(R.string.common_email_label)) },
+                    placeholder = { Text(stringResource(R.string.common_email_placeholder)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Email,
@@ -232,7 +236,7 @@ fun RegisterScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentType = ContentType.NewPassword },
-                    label = { Text("Contraseña") },
+                    label = { Text(stringResource(R.string.common_password_label)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Lock,
@@ -246,7 +250,7 @@ fun RegisterScreen(
                             contentPadding = PaddingValues(horizontal = 12.dp)
                         ) {
                             Text(
-                                text = if (passwordVisible) "Ocultar" else "Mostrar",
+                                text = if (passwordVisible) stringResource(R.string.common_hide_password) else stringResource(R.string.common_show_password),
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -274,7 +278,7 @@ fun RegisterScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentType = ContentType.NewPassword },
-                    label = { Text("Repetir contraseña") },
+                    label = { Text(stringResource(R.string.register_confirm_password_label)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Lock,
@@ -288,7 +292,7 @@ fun RegisterScreen(
                             contentPadding = PaddingValues(horizontal = 12.dp)
                         ) {
                             Text(
-                                text = if (confirmPasswordVisible) "Ocultar" else "Mostrar",
+                                text = if (confirmPasswordVisible) stringResource(R.string.common_hide_password) else stringResource(R.string.common_show_password),
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -319,7 +323,7 @@ fun RegisterScreen(
                         contentColor = MaterialTheme.colorScheme.onErrorContainer
                     ) {
                         Text(
-                            text = uiState.errorMessage,
+                            text = uiState.errorMessage.asString(),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(14.dp)
                         )
@@ -349,12 +353,12 @@ fun RegisterScreen(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "Creando cuenta...",
+                            text = stringResource(R.string.register_loading),
                             style = MaterialTheme.typography.titleMedium
                         )
                     } else {
                         Text(
-                            text = "Crear cuenta",
+                            text = stringResource(R.string.register_button),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -373,7 +377,7 @@ fun RegisterScreen(
                     enabled = !uiState.isLoading,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("¿Ya tienes cuenta? Inicia sesión")
+                    Text(stringResource(R.string.register_already_have_account))
                 }
             }
         }

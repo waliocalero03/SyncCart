@@ -6,6 +6,8 @@ import com.application.synccartandroid.data.remote.ApiClient
 import com.application.synccartandroid.data.remote.LoginRequest
 import com.application.synccartandroid.data.remote.UserApiService
 import com.application.synccartandroid.data.remote.UserDto
+import com.application.synccartandroid.ui.common.UiText
+import com.application.synccartandroid.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +17,7 @@ import kotlinx.coroutines.launch
 
 data class LoginUiState(
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: UiText? = null
 )
 
 class LoginViewModel(
@@ -63,7 +65,7 @@ class LoginViewModel(
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
-                                    errorMessage = "Sesión iniciada, pero no se pudieron leer los datos del usuario"
+                                    errorMessage = UiText.StringResource(R.string.error_login_user_read)
                                 )
                             }
                         }
@@ -72,7 +74,7 @@ class LoginViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                errorMessage = "Correo o contraseña incorrectos"
+                                errorMessage = UiText.StringResource(R.string.error_login_invalid_credentials)
                             )
                         }
                     }
@@ -80,7 +82,7 @@ class LoginViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                errorMessage = "No se pudo iniciar sesión (código ${response.code()})"
+                                errorMessage = UiText.StringResource(R.string.error_login_failed, response.code())
                             )
                         }
                     }
@@ -91,7 +93,9 @@ class LoginViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "No se pudo conectar con el servidor: ${e.localizedMessage ?: "revisa tu conexión"}"
+                        errorMessage = e.localizedMessage?.let { msg ->
+                            UiText.StringResource(R.string.error_connection_generic, msg)
+                        } ?: UiText.StringResource(R.string.error_network_generic)
                     )
                 }
             }

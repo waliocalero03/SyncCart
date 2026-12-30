@@ -56,14 +56,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.maxLengthTrim
+import androidx.compose.ui.res.stringResource
+import com.application.synccartandroid.R
+import com.application.synccartandroid.ui.common.UiText
 
 
 private enum class HouseSetupMode(val label: String) {
-    CREATE("Crear casa"),
-    JOIN("Unirme a una")
+    CREATE(UiText.StringResource(R.string.house_setup_mode_create).toString()),
+    JOIN(UiText.StringResource(R.string.house_setup_mode_join).toString())
 }
 
 private const val MAX_HOUSE_NAME_LENGTH = 100
+private const val MIN_HOUSE_NAME_LENGTH = 3
+private const val MIN_HOUSE_CODE_LENGTH = 4
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,16 +98,16 @@ fun HouseSetupScreen(
 
     val houseNameError = if (showValidationErrors && selectedMode == HouseSetupMode.CREATE) {
         when {
-            houseNameText.isEmpty() -> "Escribe un nombre para tu casa"
-            houseNameText.length < 3 -> "Debe tener al menos 3 caracteres"
+            houseNameText.isEmpty() -> stringResource(R.string.house_setup_name_empty)
+            houseNameText.length < MIN_HOUSE_NAME_LENGTH -> stringResource(R.string.house_setup_name_too_short)
             else -> null
         }
     } else null
 
     val inviteCodeError = if (showValidationErrors && selectedMode == HouseSetupMode.JOIN) {
         when {
-            inviteCodeText.isEmpty() -> "Introduce el código de la casa"
-            inviteCodeText.length < 4 -> "El código es demasiado corto"
+            inviteCodeText.isEmpty() -> stringResource(R.string.house_setup_code_empty)
+            inviteCodeText.length < MIN_HOUSE_CODE_LENGTH -> stringResource(R.string.house_setup_code_too_short)
             else -> null
         }
     } else null
@@ -114,14 +119,14 @@ fun HouseSetupScreen(
         when (selectedMode) {
             HouseSetupMode.CREATE -> {
                 val cleanName = houseNameState.text.toString().trim()
-                if (cleanName.length >= 3) {
+                if (cleanName.length >= MIN_HOUSE_NAME_LENGTH) {
                     keyboardController?.hide()
                     onCreateHouse(cleanName)
                 }
             }
             HouseSetupMode.JOIN -> {
                 val cleanCode = inviteCodeState.text.toString().trim()
-                if (cleanCode.length >= 4) {
+                if (cleanCode.length >= MIN_HOUSE_CODE_LENGTH) {
                     keyboardController?.hide()
                     onJoinHouse(cleanCode)
                 }
@@ -162,7 +167,7 @@ fun HouseSetupScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = "Configura tu casa",
+                    text = stringResource(R.string.house_setup_title),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -171,7 +176,7 @@ fun HouseSetupScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "Crea un hogar nuevo o únete al de tu familia para compartir la lista de la compra.",
+                    text = stringResource(R.string.house_setup_subtitle),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -220,8 +225,8 @@ fun HouseSetupScreen(
                                     state = houseNameState,
                                     enabled = !isLoading,
                                     modifier = Modifier.fillMaxWidth(),
-                                    label = { Text("Nombre de la casa") },
-                                    placeholder = { Text("Ej. Casa Centro, Piso Familia...") },
+                                    label = { Text(stringResource(R.string.house_setup_name_label)) },
+                                    placeholder = { Text(stringResource(R.string.house_setup_name_placeholder)) },
                                     leadingIcon = {
                                         Icon(
                                             imageVector = Icons.Rounded.Add,
@@ -236,7 +241,7 @@ fun HouseSetupScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(
-                                                text = houseNameError ?: "Podrás invitar a más personas después.",
+                                                text = houseNameError ?: stringResource(R.string.house_setup_name_helper),
                                                 modifier = Modifier.weight(1f)
                                             )
                                             Text(
@@ -259,8 +264,8 @@ fun HouseSetupScreen(
                                     state = inviteCodeState,
                                     enabled = !isLoading,
                                     modifier = Modifier.fillMaxWidth(),
-                                    label = { Text("Código de invitación") },
-                                    placeholder = { Text("Ej. HOGAR-4829") },
+                                    label = { Text(stringResource(R.string.house_setup_code_label)) },
+                                    placeholder = { Text(stringResource(R.string.house_setup_code_placeholder)) },
                                     leadingIcon = {
                                         Icon(
                                             imageVector = Icons.Rounded.Search,
@@ -269,7 +274,7 @@ fun HouseSetupScreen(
                                     },
                                     isError = inviteCodeError != null,
                                     supportingText = inviteCodeError?.let { error -> { Text(error) } }
-                                        ?: { Text("Pide el código a alguien que ya esté en la casa.") },
+                                        ?: { Text(stringResource(R.string.house_setup_code_helper)) },
                                     lineLimits = TextFieldLineLimits.SingleLine,
                                     keyboardOptions = KeyboardOptions(
                                         capitalization = KeyboardCapitalization.Characters,
@@ -320,18 +325,18 @@ fun HouseSetupScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = if (selectedMode == HouseSetupMode.CREATE) {
-                            "Creando casa..."
+                            stringResource(R.string.house_setup_loading_create)
                         } else {
-                            "Uniéndote..."
+                            stringResource(R.string.house_setup_loading_join)
                         },
                         style = MaterialTheme.typography.titleMedium
                     )
                 } else {
                     Text(
                         text = if (selectedMode == HouseSetupMode.CREATE) {
-                            "Crear casa y continuar"
+                            stringResource(R.string.house_setup_button_create)
                         } else {
-                            "Unirme y continuar"
+                            stringResource(R.string.house_setup_button_join)
                         },
                         style = MaterialTheme.typography.titleMedium
                     )

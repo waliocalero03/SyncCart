@@ -1,5 +1,6 @@
 package com.application.synccartandroid.ui.home
 
+import android.provider.Settings.Global.getString
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +68,9 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.application.synccartandroid.R
 
 private enum class ShoppingFilter(val label: String) {
     PENDING("Pendientes"),
@@ -302,6 +306,8 @@ fun HomeScreen(
     }
 }
 
+private val itemsAllBought = 0
+
 @Composable
 private fun ShoppingSummaryCard(
     pendingCount: Int,
@@ -335,16 +341,16 @@ private fun ShoppingSummaryCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = when (pendingCount) {
-                            0 -> "Todo comprado"
-                            1 -> "1 compra pendiente"
-                            else -> "$pendingCount compras pendientes"
+                            itemsAllBought -> stringResource(R.string.home_summary_all_purchased)
+                            else -> pluralStringResource(R.plurals.home_summary_pending, pendingCount)
                         },
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
+
                     Text(
-                        text = "$purchasedCount de $totalCount artículos completados",
+                        text = stringResource(R.string.home_summary_completed_progress, purchasedCount, totalCount),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                     )
@@ -399,10 +405,10 @@ private fun ShoppingItemCard(
         if (!item.stateName.isNullOrBlank()) append(item.stateName)
         if (item.isPurchased && !buyerLabel.isNullOrBlank()) {
             if (isNotEmpty()) append(" · ")
-            append("Pagado por $buyerLabel")
+            append(stringResource(R.string.home_item_paid_by, buyerLabel))
         } else if (!creatorLabel.isNullOrBlank()) {
             if (isNotEmpty()) append(" · ")
-            append("Añadido por $creatorLabel")
+            append(stringResource(R.string.home_item_added_by, creatorLabel))
         }
     }
 
@@ -482,7 +488,7 @@ private fun ShoppingItemCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Delete,
-                        contentDescription = "Eliminar producto",
+                        contentDescription = stringResource(R.string.home_item_delete_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -497,9 +503,9 @@ private fun EmptyShoppingState(
     modifier: Modifier = Modifier
 ) {
     val (title, subtitle) = when (filter) {
-        ShoppingFilter.PENDING -> "¡Sin compras pendientes!" to "Pulsa \"Añadir compra\" cuando necesites algo para casa."
-        ShoppingFilter.ALL -> "Tu lista está vacía" to "Añade tu primer producto para empezar a organizar tus compras."
-        ShoppingFilter.PURCHASED -> "Nada comprado todavía" to "Aquí aparecerán los artículos que ya se hayan comprado."
+        ShoppingFilter.PENDING -> stringResource(R.string.home_empty_pending_title) to stringResource(R.string.home_empty_pending_subtitle)
+        ShoppingFilter.ALL -> stringResource(R.string.home_empty_all_title) to stringResource(R.string.home_empty_all_subtitle)
+        ShoppingFilter.PURCHASED -> stringResource(R.string.home_empty_purchased_title) to stringResource(R.string.home_empty_purchased_subtitle)
     }
 
     Surface(
@@ -570,7 +576,7 @@ private fun AddShoppingItemSheet(
                 .padding(bottom = 24.dp)
         ) {
             Text(
-                text = "Nueva compra",
+                text = stringResource(R.string.home_add_sheet_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -581,11 +587,11 @@ private fun AddShoppingItemSheet(
                 state = nameState,
                 enabled = !isCreating,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Producto") },
-                placeholder = { Text("Ej. Leche entera, aceite de oliva...") },
+                label = { Text(stringResource(R.string.home_add_sheet_label)) },
+                placeholder = { Text(stringResource(R.string.home_add_sheet_placeholder)) },
                 isError = showNameError && nameState.text.isBlank(),
                 supportingText = if (showNameError && nameState.text.isBlank()) {
-                    { Text("Escribe el nombre del producto") }
+                    { Text(stringResource(R.string.home_add_sheet_error_empty)) }
                 } else null,
                 lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(
@@ -614,12 +620,12 @@ private fun AddShoppingItemSheet(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Guardando...",
+                        text = stringResource(R.string.home_add_sheet_saving),
                         style = MaterialTheme.typography.titleMedium
                     )
                 } else {
                     Text(
-                        text = "Guardar en pendientes",
+                        text = stringResource(R.string.home_add_sheet_save),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }

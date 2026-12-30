@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +59,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.application.synccartandroid.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,16 +91,16 @@ fun LoginScreen(
 
     val emailError = if (showValidationErrors) {
         when {
-            emailText.isEmpty() -> "Introduce tu correo electrónico"
-            !Patterns.EMAIL_ADDRESS.matcher(emailText).matches() -> "El formato del correo no es válido"
+            emailText.isEmpty() -> stringResource(R.string.error_email_empty)
+            !Patterns.EMAIL_ADDRESS.matcher(emailText).matches() -> stringResource(R.string.error_email_invalid)
             else -> null
         }
     } else null
 
     val passwordError = if (showValidationErrors) {
         when {
-            passwordText.isEmpty() -> "Introduce tu contraseña"
-            passwordText.length < 6 -> "Debe tener al menos 6 caracteres"
+            passwordText.isEmpty() -> stringResource(R.string.error_password_empty)
+            passwordText.length < 6 -> stringResource(R.string.error_password_too_short)
             else -> null
         }
     } else null
@@ -132,7 +134,7 @@ fun LoginScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Volver a inicio"
+                            contentDescription = stringResource(R.string.login_back_cd)
                         )
                     }
                 },
@@ -170,7 +172,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = "Iniciar sesión",
+                    text = stringResource(R.string.login_title),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -179,7 +181,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "Accede a tu cuenta para ver las compras pendientes de tu casa.",
+                    text = stringResource(R.string.login_subtitle),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -192,8 +194,8 @@ fun LoginScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentType = ContentType.EmailAddress },
-                    label = { Text("Correo electrónico") },
-                    placeholder = { Text("ejemplo@correo.com") },
+                    label = { Text(stringResource(R.string.common_email_label)) },
+                    placeholder = { Text(stringResource(R.string.common_email_placeholder)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Email,
@@ -218,7 +220,7 @@ fun LoginScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentType = ContentType.Password },
-                    label = { Text("Contraseña") },
+                    label = { Text(stringResource(R.string.common_password_label)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Lock,
@@ -232,7 +234,7 @@ fun LoginScreen(
                             contentPadding = PaddingValues(horizontal = 12.dp)
                         ) {
                             Text(
-                                text = if (passwordVisible) "Ocultar" else "Mostrar",
+                                text = if (passwordVisible) stringResource(R.string.common_hide_password) else stringResource(R.string.common_show_password),
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -263,7 +265,7 @@ fun LoginScreen(
                         onClick = onForgotPasswordClick,
                         enabled = !uiState.isLoading
                     ) {
-                        Text("¿Olvidaste tu contraseña?")
+                        Text(stringResource(R.string.login_forgot_password))
                     }
                 }
 
@@ -276,7 +278,7 @@ fun LoginScreen(
                         contentColor = MaterialTheme.colorScheme.onErrorContainer
                     ) {
                         Text(
-                            text = uiState.errorMessage,
+                            text = uiState.errorMessage.asString(),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(14.dp)
                         )
@@ -306,12 +308,12 @@ fun LoginScreen(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "Iniciando sesión...",
+                            text = stringResource(R.string.login_loading),
                             style = MaterialTheme.typography.titleMedium
                         )
                     } else {
                         Text(
-                            text = "Entrar",
+                            text = stringResource(R.string.login_button),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -330,7 +332,7 @@ fun LoginScreen(
                     enabled = !uiState.isLoading,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("¿No tienes cuenta? Regístrate")
+                    Text(stringResource(R.string.login_no_account))
                 }
             }
         }
