@@ -268,7 +268,7 @@ private fun AppNavHost(
                         )
                     },
                     isLoading = uiState.isLoading,
-                    errorMessage = uiState.errorMessage,
+                    errorMessage = uiState.errorMessage?.asString(),
                     onClearError = houseSetupViewModel::clearError
                 )
             }

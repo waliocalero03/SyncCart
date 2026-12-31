@@ -3,6 +3,7 @@
 
     <!-- Common -->
     <string name="common_back">Volver</string>
+    <string name="common_cancel">Cancelar</string>
     <string name="common_retry">Reintentar</string>
     <string name="common_show_password">Mostrar</string>
     <string name="common_hide_password">Ocultar</string>
@@ -90,6 +91,10 @@
     <string name="home_item_paid_by">Pagado por %1$s</string>
     <string name="home_item_added_by">Añadido por %1$s</string>
     <string name="home_item_delete_cd">Eliminar producto</string>
+
+    <string name="home_delete_dialog_title">Eliminar producto</string>
+    <string name="home_delete_dialog_message">¿Seguro que quieres eliminar \"%1$s\" de la lista?</string>
+    <string name="home_delete_dialog_confirm">Eliminar</string>
 
     <string name="home_empty_pending_title">¡Sin compras pendientes!</string>
     <string name="home_empty_pending_subtitle">Pulsa \"Añadir compra\" cuando necesites algo para casa.</string>

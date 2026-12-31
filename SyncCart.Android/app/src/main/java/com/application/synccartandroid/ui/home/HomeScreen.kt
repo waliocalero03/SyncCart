@@ -25,7 +25,9 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -91,6 +93,7 @@ fun HomeScreen(
 ) {
     var selectedFilter by remember { mutableStateOf(ShoppingFilter.PENDING) }
     var showAddSheet by remember { mutableStateOf(false) }
+    var itemToDelete by remember { mutableStateOf<NecessityResponseDto?>(null) }
 
     val items = uiState.items
     val pendingCount = items.count { !it.isPurchased }
@@ -280,7 +283,7 @@ fun HomeScreen(
                             item = item,
                             isUpdating = item.idNecessity in uiState.updatingIds,
                             onMarkAsPurchased = { onMarkAsPurchased(item.idNecessity) },
-                            onDelete = { onDeleteNecessity(item.idNecessity) },
+                            onDelete = { itemToDelete = item },
                             modifier = Modifier.animateItem()
                         )
                     }
@@ -302,9 +305,20 @@ fun HomeScreen(
             }
         )
     }
+
+    itemToDelete?.let { item ->
+        DeleteProductDialog(
+            productName = item.name,
+            onConfirm = {
+                onDeleteNecessity(item.idNecessity)
+                itemToDelete = null
+            },
+            onDismiss = { itemToDelete = null }
+        )
+    }
 }
 
-private val itemsAllBought = 0
+private const val itemsAllBought = 0
 
 @Composable
 private fun ShoppingSummaryCard(
@@ -468,6 +482,7 @@ private fun ShoppingItemCard(
                         MaterialTheme.colorScheme.onSurface
                     }
                 )
+
                 if (subtitle.isNotEmpty()) {
                     Text(
                         text = subtitle,
@@ -633,6 +648,59 @@ private fun AddShoppingItemSheet(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DeleteProductDialog(
+    productName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.Delete,
+                contentDescription = null
+            )
+        },
+        iconContentColor = MaterialTheme.colorScheme.error,
+        title = {
+            Text(text = stringResource(R.string.home_delete_dialog_title))
+        },
+        text = {
+            Text(text = stringResource(R.string.home_delete_dialog_message, productName))
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(text = stringResource(R.string.home_delete_dialog_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.common_cancel))
+            }
+        }
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun DeleteProductDialogPreview() {
+    MaterialExpressiveTheme(
+        motionScheme = MotionScheme.expressive()
+    ) {
+        DeleteProductDialog(
+            productName = "Leche entera",
+            onConfirm = {},
+            onDismiss = {}
+        )
     }
 }
 
