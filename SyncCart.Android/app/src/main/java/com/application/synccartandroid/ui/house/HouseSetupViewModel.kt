@@ -2,11 +2,13 @@ package com.application.synccartandroid.ui.house
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.application.synccartandroid.R
 import com.application.synccartandroid.data.remote.ApiClient
 import com.application.synccartandroid.data.remote.CreateHouseRequest
 import com.application.synccartandroid.data.remote.HouseApiService
 import com.application.synccartandroid.data.remote.UpdateUserRequest
 import com.application.synccartandroid.data.remote.UserApiService
+import com.application.synccartandroid.ui.common.UiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +18,7 @@ import kotlinx.coroutines.launch
 
 data class HouseSetupUiState(
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: UiText? = null
 )
 
 class HouseSetupViewModel(
@@ -44,7 +46,7 @@ class HouseSetupViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "No existe ninguna casa con ese código"
+                            errorMessage = UiText.StringResource(R.string.error_house_not_found)
                         )
                     }
                     return@launch
@@ -55,7 +57,7 @@ class HouseSetupViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Error al buscar la casa (código ${houseResponse.code()})"
+                            errorMessage = UiText.StringResource(R.string.error_house_search_failed, houseResponse.code())
                         )
                     }
                     return@launch
@@ -72,7 +74,11 @@ class HouseSetupViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "No se pudo conectar con el servidor: ${e.localizedMessage ?: "revisa tu conexión"}"
+                        errorMessage = UiText.StringResource(
+                            R.string.error_cannot_connect,
+                            e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }
+                                ?: UiText.StringResource(R.string.error_network_server)
+                        )
                     )
                 }
             }
@@ -97,7 +103,7 @@ class HouseSetupViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "No se pudo crear la casa (código ${createResponse.code()})"
+                            errorMessage = UiText.StringResource(R.string.error_house_create_failed, createResponse.code())
                         )
                     }
                     return@launch
@@ -114,7 +120,11 @@ class HouseSetupViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "No se pudo conectar con el servidor: ${e.localizedMessage ?: "revisa tu conexión"}"
+                        errorMessage = UiText.StringResource(
+                            R.string.error_cannot_connect,
+                            e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }
+                                ?: UiText.StringResource(R.string.error_network_server)
+                        )
                     )
                 }
             }
@@ -138,7 +148,7 @@ class HouseSetupViewModel(
             _uiState.update {
                 it.copy(
                     isLoading = false,
-                    errorMessage = "No se pudo asignar la casa a tu usuario (código ${updateResponse.code()})"
+                    errorMessage = UiText.StringResource(R.string.error_house_assign_failed, updateResponse.code())
                 )
             }
         }

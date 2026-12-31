@@ -6,6 +6,8 @@ import com.application.synccartandroid.data.remote.ApiClient
 import com.application.synccartandroid.data.remote.CreateUserRequest
 import com.application.synccartandroid.data.remote.UserApiService
 import com.application.synccartandroid.data.remote.UserDto
+import com.application.synccartandroid.ui.common.UiText
+import com.application.synccartandroid.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +17,7 @@ import kotlinx.coroutines.launch
 
 data class RegisterUiState(
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val isEmailTaken: Boolean = false
 )
 
@@ -54,7 +56,7 @@ class RegisterViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                errorMessage = "Error al comprobar el correo (código ${checkResponse.code()})"
+                                errorMessage = UiText.StringResource(R.string.error_register_check_email, checkResponse.code())
                             )
                         }
                         return@launch
@@ -66,7 +68,7 @@ class RegisterViewModel(
                         it.copy(
                             isLoading = false,
                             isEmailTaken = true,
-                            errorMessage = "Este correo electrónico ya está registrado"
+                            errorMessage = UiText.StringResource(R.string.error_register_email_taken)
                         )
                     }
                     return@launch
@@ -81,7 +83,7 @@ class RegisterViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "No se pudo crear la cuenta (código ${createResponse.code()})"
+                            errorMessage = UiText.StringResource(R.string.error_register_create_failed, createResponse.code())
                         )
                     }
                     return@launch
@@ -105,7 +107,7 @@ class RegisterViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Cuenta creada, pero no se pudo obtener el ID de usuario"
+                            errorMessage = UiText.StringResource(R.string.error_register_user_id)
                         )
                     }
                 }
@@ -115,7 +117,9 @@ class RegisterViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "No se pudo conectar con el servidor: ${e.localizedMessage ?: "revisa tu conexión"}"
+                        errorMessage = e.localizedMessage?.let { msg ->
+                            UiText.StringResource(R.string.error_connection_generic, msg)
+                        } ?: UiText.StringResource(R.string.error_network_generic)
                     )
                 }
             }

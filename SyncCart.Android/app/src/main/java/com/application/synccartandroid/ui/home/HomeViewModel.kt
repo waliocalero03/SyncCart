@@ -7,19 +7,21 @@ import com.application.synccartandroid.data.remote.CreateNecessityRequest
 import com.application.synccartandroid.data.remote.NecessityApiService
 import com.application.synccartandroid.data.remote.NecessityResponseDto
 import com.application.synccartandroid.data.remote.NecessityStates
+import com.application.synccartandroid.ui.common.UiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.application.synccartandroid.R
 
 data class HomeUiState(
     val items: List<NecessityResponseDto> = emptyList(),
     val isLoading: Boolean = false,
     val isCreating: Boolean = false,
     val updatingIds: Set<Int> = emptySet(),
-    val errorMessage: String? = null
+    val errorMessage: UiText? = null
 ) {
     val houseName: String?
         get() = items.firstOrNull { !it.houseName.isNullOrBlank() }?.houseName
@@ -50,7 +52,7 @@ class HomeViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "No se pudieron cargar las compras (código ${response.code()})"
+                            errorMessage = UiText.StringResource(R.string.error_necessity_load_failed, response.code().toString()),
                         )
                     }
                 }
@@ -60,7 +62,11 @@ class HomeViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "Error de conexión: ${e.localizedMessage ?: "revisa el servidor"}"
+                        errorMessage = UiText.StringResource(
+                            R.string.error_connection_generic,
+                            e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }
+                                ?: UiText.StringResource(R.string.error_network_server)
+                        )
                     )
                 }
             }
@@ -106,7 +112,7 @@ class HomeViewModel(
                     _uiState.update {
                         it.copy(
                             isCreating = false,
-                            errorMessage = "No se pudo guardar el producto (código ${response.code()})"
+                            errorMessage = UiText.StringResource(R.string.error_necessity_create_failed, response.code().toString())
                         )
                     }
                 }
@@ -116,7 +122,11 @@ class HomeViewModel(
                 _uiState.update {
                     it.copy(
                         isCreating = false,
-                        errorMessage = "Error al guardar: ${e.localizedMessage ?: "revisa tu conexión"}"
+                        errorMessage = UiText.StringResource(
+                            R.string.error_necessity_save_connection,
+                            e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }
+                                ?: UiText.StringResource(R.string.error_network_server)
+                        )
                     )
                 }
             }
@@ -176,7 +186,7 @@ class HomeViewModel(
                     _uiState.update { state ->
                         state.copy(
                             updatingIds = state.updatingIds - necessityId,
-                            errorMessage = "No se pudo marcar como pagado (código ${response.code()})"
+                            errorMessage = UiText.StringResource(R.string.error_necessity_purchase_failed, response.code())
                         )
                     }
                 }
@@ -186,7 +196,11 @@ class HomeViewModel(
                 _uiState.update { state ->
                     state.copy(
                         updatingIds = state.updatingIds - necessityId,
-                        errorMessage = "Error de conexión: ${e.localizedMessage ?: "revisa el servidor"}"
+                        errorMessage = UiText.StringResource(
+                            R.string.error_necessity_save_connection,
+                            e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }
+                                ?: UiText.StringResource(R.string.error_network_server)
+                        )
                     )
                 }
             }
@@ -222,7 +236,7 @@ class HomeViewModel(
                     _uiState.update { state ->
                         state.copy(
                             updatingIds = state.updatingIds - necessityId,
-                            errorMessage = "No se pudo eliminar el producto (código ${response.code()})"
+                            errorMessage = UiText.StringResource(R.string.error_necessity_delete_failed, response.code())
                         )
                     }
                 }
@@ -232,7 +246,11 @@ class HomeViewModel(
                 _uiState.update { state ->
                     state.copy(
                         updatingIds = state.updatingIds - necessityId,
-                        errorMessage = "Error de conexión: ${e.localizedMessage ?: "revisa el servidor"}"
+                        errorMessage = UiText.StringResource(
+                            R.string.error_necessity_save_connection,
+                            e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }
+                                ?: UiText.StringResource(R.string.error_network_server)
+                        )
                     )
                 }
             }

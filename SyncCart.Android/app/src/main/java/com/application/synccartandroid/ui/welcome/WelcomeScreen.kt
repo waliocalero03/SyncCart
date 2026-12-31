@@ -41,10 +41,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.application.synccartandroid.R
 
 @Composable
 fun WelcomeScreen(
@@ -96,7 +98,7 @@ fun WelcomeScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.Home,
-                                contentDescription = "Logotipo de MiHogar",
+                                contentDescription = stringResource(R.string.welcome_logo_cd),
                                 modifier = Modifier.size(48.dp)
                             )
                         }
@@ -105,7 +107,7 @@ fun WelcomeScreen(
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Text(
-                        text = "MiHogar",
+                        text = stringResource(R.string.welcome_title),
                         style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -114,7 +116,7 @@ fun WelcomeScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Organiza las tareas, las compras y los recordatorios de tu casa en un solo lugar.",
+                        text = stringResource(R.string.welcome_subtitle),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -129,18 +131,18 @@ fun WelcomeScreen(
                     ) {
                         HomeFeatureItem(
                             icon = Icons.Rounded.CheckCircle,
-                            title = "Tareas repartidas",
-                            description = "Asigna limpiezas y recados sin olvidar nada."
+                            title = stringResource(R.string.welcome_feature1_title),
+                            description = stringResource(R.string.welcome_feature1_desc)
                         )
                         HomeFeatureItem(
                             icon = Icons.Rounded.ShoppingCart,
-                            title = "Lista de la compra",
-                            description = "Apunta lo que falta en la despensa al instante."
+                            title = stringResource(R.string.welcome_feature2_title),
+                            description = stringResource(R.string.welcome_feature2_desc)
                         )
                         HomeFeatureItem(
                             icon = Icons.Rounded.Notifications,
-                            title = "Avisos y recibos",
-                            description = "Recibe alertas antes de que venzan facturas."
+                            title = stringResource(R.string.welcome_feature3_title),
+                            description = stringResource(R.string.welcome_feature3_desc)
                         )
                     }
                 }
@@ -161,7 +163,7 @@ fun WelcomeScreen(
                     shape = MaterialTheme.shapes.large
                 ) {
                     Text(
-                        text = "Entrar",
+                        text = stringResource(R.string.welcome_login_button),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -178,7 +180,7 @@ fun WelcomeScreen(
                     onClick = onNavigateToRegister,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(text = "¿Aún no tienes cuenta? Crear una")
+                    Text(text = stringResource(R.string.welcome_register_button))
                 }
             }
         }
