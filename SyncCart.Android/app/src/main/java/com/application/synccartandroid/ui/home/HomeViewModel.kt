@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.application.synccartandroid.data.remote.ApiClient
 import com.application.synccartandroid.data.remote.CreateNecessityRequest
+import com.application.synccartandroid.data.remote.HouseApiService
 import com.application.synccartandroid.data.remote.NecessityApiService
 import com.application.synccartandroid.data.remote.NecessityResponseDto
 import com.application.synccartandroid.data.remote.NecessityStates
@@ -21,14 +22,20 @@ data class HomeUiState(
     val isLoading: Boolean = false,
     val isCreating: Boolean = false,
     val updatingIds: Set<Int> = emptySet(),
-    val errorMessage: UiText? = null
+    val errorMessage: UiText? = null,
+    val fetchedHouseName: String? = null,
+    val houseCode: String? = null,
+    val isLoadingHouseCode: Boolean = false,
+    val houseCodeError: UiText? = null
 ) {
     val houseName: String?
-        get() = items.firstOrNull { !it.houseName.isNullOrBlank() }?.houseName
+        get() = fetchedHouseName?.takeIf { it.isNotBlank() }
+            ?: items.firstOrNull { !it.houseName.isNullOrBlank() }?.houseName
 }
 
 class HomeViewModel(
-    private val necessityApi: NecessityApiService = ApiClient.necessityApi
+    private val necessityApi: NecessityApiService = ApiClient.necessityApi,
+    private val houseApi: HouseApiService = ApiClient.houseApi
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -198,6 +205,66 @@ class HomeViewModel(
                         updatingIds = state.updatingIds - necessityId,
                         errorMessage = UiText.StringResource(
                             R.string.error_necessity_save_connection,
+                            e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }
+                                ?: UiText.StringResource(R.string.error_network_server)
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadHouseDetails(houseId: Int, forceRefresh: Boolean = false) {
+        val currentState = _uiState.value
+        if (currentState.isLoadingHouseCode) return
+        if (!forceRefresh && !currentState.houseCode.isNullOrBlank()) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoadingHouseCode = true,
+                    houseCodeError = null
+                )
+            }
+
+            try {
+                val response = houseApi.getHouseById(houseId)
+                val house = response.body()
+
+                if (response.isSuccessful && house != null) {
+                    val code = house.code?.trim()?.takeIf { it.isNotEmpty() }
+                    _uiState.update {
+                        it.copy(
+                            fetchedHouseName = house.name?.trim()?.takeIf { name -> name.isNotEmpty() }
+                                ?: it.fetchedHouseName,
+                            houseCode = code,
+                            isLoadingHouseCode = false,
+                            houseCodeError = if (code == null) {
+                                UiText.StringResource(R.string.error_house_code_unavailable)
+                            } else {
+                                null
+                            }
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingHouseCode = false,
+                            houseCodeError = UiText.StringResource(
+                                R.string.error_house_code_load_failed,
+                                response.code()
+                            )
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingHouseCode = false,
+                        houseCodeError = UiText.StringResource(
+                            R.string.error_connection_generic,
                             e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }
                                 ?: UiText.StringResource(R.string.error_network_server)
                         )

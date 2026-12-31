@@ -268,7 +268,7 @@ private fun AppNavHost(
                         )
                     },
                     isLoading = uiState.isLoading,
-                    errorMessage = uiState.errorMessage?.asString(),
+                    errorMessage = uiState.errorMessage.toString(),
                     onClearError = houseSetupViewModel::clearError
                 )
             }
@@ -279,12 +279,16 @@ private fun AppNavHost(
 
                 LaunchedEffect(key.houseId) {
                     homeViewModel.loadNecessities(key.houseId)
+                    homeViewModel.loadHouseDetails(key.houseId)
                 }
 
                 HomeScreen(
                     uiState = uiState,
                     userEmail = key.userEmail,
                     onRefresh = { homeViewModel.loadNecessities(key.houseId) },
+                    onLoadHouseCode = {
+                        homeViewModel.loadHouseDetails(key.houseId, forceRefresh = true)
+                    },
                     onCreateNecessity = { name, onCreated ->
                         homeViewModel.createNecessity(
                             name = name,

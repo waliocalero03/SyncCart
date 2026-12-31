@@ -1,5 +1,8 @@
 package com.application.synccartandroid.ui.home
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,8 +25,12 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -32,6 +39,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -41,36 +49,44 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.application.synccartandroid.R
 import com.application.synccartandroid.data.remote.NecessityResponseDto
 import com.application.synccartandroid.data.remote.NecessityStates
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.application.synccartandroid.R
+import com.application.synccartandroid.ui.common.UiText
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 
 private enum class ShoppingFilter(val label: String) {
     PENDING("Pendientes"),
@@ -84,6 +100,7 @@ fun HomeScreen(
     uiState: HomeUiState,
     userEmail: String,
     onRefresh: () -> Unit,
+    onLoadHouseCode: () -> Unit,
     onCreateNecessity: (name: String, onCreated: () -> Unit) -> Unit,
     onMarkAsPurchased: (necessityId: Int) -> Unit,
     onDeleteNecessity: (necessityId: Int) -> Unit,
@@ -93,7 +110,7 @@ fun HomeScreen(
 ) {
     var selectedFilter by remember { mutableStateOf(ShoppingFilter.PENDING) }
     var showAddSheet by remember { mutableStateOf(false) }
-    var itemToDelete by remember { mutableStateOf<NecessityResponseDto?>(null) }
+    var showHouseCodeDialog by remember { mutableStateOf(false) }
 
     val items = uiState.items
     val pendingCount = items.count { !it.isPurchased }
@@ -133,18 +150,31 @@ fun HomeScreen(
                 },
                 actions = {
                     IconButton(
+                        onClick = {
+                            showHouseCodeDialog = true
+                            if (uiState.houseCode.isNullOrBlank() && !uiState.isLoadingHouseCode) {
+                                onLoadHouseCode()
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = stringResource(R.string.home_action_house_code)
+                        )
+                    }
+                    IconButton(
                         onClick = onRefresh,
                         enabled = !uiState.isLoading
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "Actualizar lista"
+                            contentDescription = stringResource(R.string.home_action_refresh)
                         )
                     }
                     IconButton(onClick = onLogoutClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
-                            contentDescription = "Cerrar sesión"
+                            contentDescription = stringResource(R.string.home_action_logout)
                         )
                     }
                 },
@@ -354,7 +384,7 @@ private fun ShoppingSummaryCard(
                     Text(
                         text = when (pendingCount) {
                             itemsAllBought -> stringResource(R.string.home_summary_all_purchased)
-                            else -> pluralStringResource(R.plurals.home_summary_pending, pendingCount)
+                            else -> pluralStringResource(R.plurals.home_summary_pending, pendingCount, pendingCount)
                         },
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
@@ -652,56 +682,204 @@ private fun AddShoppingItemSheet(
 }
 
 @Composable
-private fun DeleteProductDialog(
-    productName: String,
-    onConfirm: () -> Unit,
+private fun HouseCodeDialog(
+    houseName: String?,
+    houseCode: String?,
+    isLoading: Boolean,
+    errorMessage: UiText?,
+    onRetry: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
+    var copied by remember(houseCode) { mutableStateOf(false) }
+
+    val shareChooserTitle = stringResource(R.string.home_house_code_share_chooser)
+    val shareMessage = if (!houseCode.isNullOrBlank()) {
+        if (!houseName.isNullOrBlank()) {
+            stringResource(R.string.home_house_code_share_message_with_name, houseName, houseCode)
+        } else {
+            stringResource(R.string.home_house_code_share_message, houseCode)
+        }
+    } else {
+        null
+    }
+
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(2.seconds)
+            copied = false
+        }
+    }
+
+    fun copyCode(code: String) {
+        val clipboard = context.getSystemService(ClipboardManager::class.java)
+        clipboard?.setPrimaryClip(ClipData.newPlainText("house_code", code))
+        copied = true
+    }
+
+    fun shareCode() {
+        val text = shareMessage ?: return
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        val chooser = Intent.createChooser(sendIntent, shareChooserTitle)
+        context.startActivity(chooser)
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(
-                imageVector = Icons.Rounded.Delete,
+                imageVector = Icons.Rounded.Home,
                 contentDescription = null
             )
         },
-        iconContentColor = MaterialTheme.colorScheme.error,
         title = {
-            Text(text = stringResource(R.string.home_delete_dialog_title))
+            Text(
+                text = stringResource(R.string.home_house_code_dialog_title),
+                textAlign = TextAlign.Center
+            )
         },
         text = {
-            Text(text = stringResource(R.string.home_delete_dialog_message, productName))
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = stringResource(R.string.home_delete_dialog_confirm))
+                Text(
+                    text = stringResource(R.string.home_house_code_dialog_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                when {
+                    isLoading -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(28.dp),
+                            strokeWidth = 3.dp
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.home_house_code_loading),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    !houseCode.isNullOrBlank() -> {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest
+                        ) {
+                            Text(
+                                text = houseCode,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace,
+                                letterSpacing = 2.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            FilledTonalButton(
+                                onClick = { copyCode(houseCode) },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                            ) {
+                                if (copied) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                } else {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_content_copy),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(
+                                        if (copied) R.string.home_house_code_copied
+                                        else R.string.home_house_code_copy
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            Button(
+                                onClick = { shareCode() },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Share,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.home_house_code_share),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+
+                    errorMessage != null -> {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = errorMessage.asString(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                TextButton(onClick = onRetry) {
+                                    Text(text = stringResource(R.string.common_retry))
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
-        dismissButton = {
+        confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.common_cancel))
+                Text(text = stringResource(R.string.home_house_code_close))
             }
         }
     )
-}
-
-@PreviewLightDark
-@Composable
-private fun DeleteProductDialogPreview() {
-    MaterialExpressiveTheme(
-        motionScheme = MotionScheme.expressive()
-    ) {
-        DeleteProductDialog(
-            productName = "Leche entera",
-            onConfirm = {},
-            onDismiss = {}
-        )
-    }
 }
 
 @PreviewLightDark
@@ -729,15 +907,34 @@ private fun HomeScreenPreview() {
                         creationUserEmail = "ana@correo.com",
                         houseName = "Casa Centro"
                     )
-                )
+                ),
+                houseCode = "HOGAR-4829"
             ),
             userEmail = "carlos@correo.com",
             onRefresh = {},
+            onLoadHouseCode = {},
             onCreateNecessity = { _, _ -> },
             onClearError = {},
             onLogoutClick = {},
             onMarkAsPurchased = {},
             onDeleteNecessity = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun HouseCodeDialogPreview() {
+    MaterialExpressiveTheme(
+        motionScheme = MotionScheme.expressive()
+    ) {
+        HouseCodeDialog(
+            houseName = "Casa Centro",
+            houseCode = "HOGAR-4829",
+            isLoading = false,
+            errorMessage = null,
+            onRetry = {},
+            onDismiss = {}
         )
     }
 }
