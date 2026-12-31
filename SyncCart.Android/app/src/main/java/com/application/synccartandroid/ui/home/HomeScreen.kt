@@ -58,6 +58,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -165,7 +166,7 @@ fun HomeScreen(
                     }
                     IconButton(
                         onClick = onRefresh,
-                        enabled = !uiState.isLoading
+                        enabled = !uiState.isLoading && !uiState.isRefreshing
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
@@ -197,126 +198,132 @@ fun HomeScreen(
             )
         }
     ) { innerPadding ->
-        LazyColumn(
+        PullToRefreshBox(
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = onRefresh,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                top = 8.dp,
-                bottom = 96.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(innerPadding)
         ) {
-            // 1. Tarjeta resumen de compras pendientes
-            item(key = "summary_card") {
-                ShoppingSummaryCard(
-                    pendingCount = pendingCount,
-                    purchasedCount = purchasedCount,
-                    totalCount = totalCount
-                )
-            }
-
-            // 2. Aviso de error de API (si lo hay)
-            if (uiState.errorMessage != null) {
-                item(key = "error_banner") {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = uiState.errorMessage.asString(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TextButton(onClick = {
-                                onClearError()
-                                onRefresh()
-                            }) {
-                                Text("Reintentar")
-                            }
-                        }
-                    }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = 8.dp,
+                    bottom = 96.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // 1. Tarjeta resumen de compras pendientes
+                item(key = "summary_card") {
+                    ShoppingSummaryCard(
+                        pendingCount = pendingCount,
+                        purchasedCount = purchasedCount,
+                        totalCount = totalCount
+                    )
                 }
-            }
 
-            // 3. Filtros rápidos
-            item(key = "filter_row") {
-                SingleChoiceSegmentedButtonRow(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    ShoppingFilter.entries.forEachIndexed { index, filter ->
-                        val count = when (filter) {
-                            ShoppingFilter.PENDING -> pendingCount
-                            ShoppingFilter.ALL -> totalCount
-                            ShoppingFilter.PURCHASED -> purchasedCount
-                        }
-
-                        SegmentedButton(
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = ShoppingFilter.entries.size
-                            ),
-                            onClick = { selectedFilter = filter },
-                            selected = selectedFilter == filter,
-                            icon = {}, // Oculta el check para aprovechar todo el ancho
-                            label = {
+                // 2. Aviso de error de API (si lo hay)
+                if (uiState.errorMessage != null) {
+                    item(key = "error_banner") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
                                 Text(
-                                    text = "${filter.label} ($count)",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
+                                    text = uiState.errorMessage.asString(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f)
                                 )
+                                TextButton(onClick = {
+                                    onClearError()
+                                    onRefresh()
+                                }) {
+                                    Text("Reintentar")
+                                }
                             }
-                        )
-                    }
-                }
-            }
-
-            // 4. Cargando, vacío o lista de productos de la API
-            when {
-                uiState.isLoading && items.isEmpty() -> {
-                    item(key = "loading_state") {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 48.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator()
                         }
                     }
                 }
 
-                filteredItems.isEmpty() -> {
-                    item(key = "empty_state") {
-                        EmptyShoppingState(filter = selectedFilter)
+                // 3. Filtros rápidos
+                item(key = "filter_row") {
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        ShoppingFilter.entries.forEachIndexed { index, filter ->
+                            val count = when (filter) {
+                                ShoppingFilter.PENDING -> pendingCount
+                                ShoppingFilter.ALL -> totalCount
+                                ShoppingFilter.PURCHASED -> purchasedCount
+                            }
+
+                            SegmentedButton(
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = ShoppingFilter.entries.size
+                                ),
+                                onClick = { selectedFilter = filter },
+                                selected = selectedFilter == filter,
+                                icon = {}, // Oculta el check para aprovechar todo el ancho
+                                label = {
+                                    Text(
+                                        text = "${filter.label} ($count)",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
 
-                else -> {
-                    items(
-                        items = filteredItems,
-                        key = { it.idNecessity }
-                    ) { item ->
-                        ShoppingItemCard(
-                            item = item,
-                            isUpdating = item.idNecessity in uiState.updatingIds,
-                            onMarkAsPurchased = { onMarkAsPurchased(item.idNecessity) },
-                            onDelete = { itemToDelete = item },
-                            modifier = Modifier.animateItem()
-                        )
+                // 4. Cargando, vacío o lista de productos de la API
+                when {
+                    uiState.isLoading && items.isEmpty() -> {
+                        item(key = "loading_state") {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 48.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
+                    }
+
+                    filteredItems.isEmpty() -> {
+                        item(key = "empty_state") {
+                            EmptyShoppingState(filter = selectedFilter)
+                        }
+                    }
+
+                    else -> {
+                        items(
+                            items = filteredItems,
+                            key = { it.idNecessity }
+                        ) { item ->
+                            ShoppingItemCard(
+                                item = item,
+                                isUpdating = item.idNecessity in uiState.updatingIds,
+                                onMarkAsPurchased = { onMarkAsPurchased(item.idNecessity) },
+                                onDelete = { itemToDelete = item },
+                                modifier = Modifier.animateItem()
+                            )
+                        }
                     }
                 }
             }

@@ -20,6 +20,7 @@ import com.application.synccartandroid.R
 data class HomeUiState(
     val items: List<NecessityResponseDto> = emptyList(),
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val isCreating: Boolean = false,
     val updatingIds: Set<Int> = emptySet(),
     val errorMessage: UiText? = null,
@@ -41,9 +42,17 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    fun loadNecessities(houseId: Int) {
+    fun loadNecessities(houseId: Int, isRefresh: Boolean = false) {
+        if (_uiState.value.isLoading || _uiState.value.isRefreshing) return
+
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = !isRefresh,
+                    isRefreshing = isRefresh,
+                    errorMessage = null
+                )
+            }
 
             try {
                 val response = necessityApi.getNecessities(idHouse = houseId)
@@ -52,13 +61,15 @@ class HomeViewModel(
                     _uiState.update {
                         it.copy(
                             items = response.body().orEmpty(),
-                            isLoading = false
+                            isLoading = false,
+                            isRefreshing = false
                         )
                     }
                 } else {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            isRefreshing = false,
                             errorMessage = UiText.StringResource(R.string.error_necessity_load_failed, response.code().toString()),
                         )
                     }
@@ -69,6 +80,7 @@ class HomeViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        isRefreshing = false,
                         errorMessage = UiText.StringResource(
                             R.string.error_connection_generic,
                             e.localizedMessage?.takeIf { msg -> msg.isNotBlank() }

@@ -285,7 +285,7 @@ private fun AppNavHost(
                 HomeScreen(
                     uiState = uiState,
                     userEmail = key.userEmail,
-                    onRefresh = { homeViewModel.loadNecessities(key.houseId) },
+                    onRefresh = { homeViewModel.loadNecessities(key.houseId, isRefresh = true) },
                     onLoadHouseCode = {
                         homeViewModel.loadHouseDetails(key.houseId, forceRefresh = true)
                     },
