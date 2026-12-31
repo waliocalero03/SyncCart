@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -312,7 +313,7 @@ fun HomeScreen(
                             item = item,
                             isUpdating = item.idNecessity in uiState.updatingIds,
                             onMarkAsPurchased = { onMarkAsPurchased(item.idNecessity) },
-                            onDelete = { onDeleteNecessity(item.idNecessity) },
+                            onDelete = { itemToDelete = item },
                             modifier = Modifier.animateItem()
                         )
                     }
@@ -335,19 +336,19 @@ fun HomeScreen(
         )
     }
 
-    if (showHouseCodeDialog) {
-        HouseCodeDialog(
-            houseName = uiState.houseName,
-            houseCode = uiState.houseCode,
-            isLoading = uiState.isLoadingHouseCode,
-            errorMessage = uiState.houseCodeError,
-            onRetry = onLoadHouseCode,
-            onDismiss = { showHouseCodeDialog = false }
+    itemToDelete?.let { item ->
+        DeleteProductDialog(
+            productName = item.name,
+            onConfirm = {
+                onDeleteNecessity(item.idNecessity)
+                itemToDelete = null
+            },
+            onDismiss = { itemToDelete = null }
         )
     }
 }
 
-private val itemsAllBought = 0
+private const val itemsAllBought = 0
 
 @Composable
 private fun ShoppingSummaryCard(
@@ -511,6 +512,7 @@ private fun ShoppingItemCard(
                         MaterialTheme.colorScheme.onSurface
                     }
                 )
+
                 if (subtitle.isNotEmpty()) {
                     Text(
                         text = subtitle,
