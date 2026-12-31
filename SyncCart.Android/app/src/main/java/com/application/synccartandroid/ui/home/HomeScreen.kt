@@ -111,6 +111,7 @@ fun HomeScreen(
     var selectedFilter by remember { mutableStateOf(ShoppingFilter.PENDING) }
     var showAddSheet by remember { mutableStateOf(false) }
     var showHouseCodeDialog by remember { mutableStateOf(false) }
+    var itemToDelete by remember { mutableStateOf<NecessityResponseDto?>(null) }
 
     val items = uiState.items
     val pendingCount = items.count { !it.isPurchased }
@@ -333,6 +334,17 @@ fun HomeScreen(
                     showAddSheet = false
                 }
             }
+        )
+    }
+
+    if (showHouseCodeDialog) {
+        HouseCodeDialog(
+            houseName = uiState.houseName,
+            houseCode = uiState.houseCode,
+            isLoading = uiState.isLoadingHouseCode,
+            errorMessage = uiState.houseCodeError,
+            onRetry = onLoadHouseCode,
+            onDismiss = { showHouseCodeDialog = false }
         )
     }
 
@@ -882,6 +894,45 @@ private fun HouseCodeDialog(
     )
 }
 
+@Composable
+private fun DeleteProductDialog(
+    productName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.Delete,
+                contentDescription = null
+            )
+        },
+        iconContentColor = MaterialTheme.colorScheme.error,
+        title = {
+            Text(text = stringResource(R.string.home_delete_dialog_title))
+        },
+        text = {
+            Text(text = stringResource(R.string.home_delete_dialog_message, productName))
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(text = stringResource(R.string.home_delete_dialog_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.common_cancel))
+            }
+        }
+    )
+}
+
 @PreviewLightDark
 @Composable
 private fun HomeScreenPreview() {
@@ -934,6 +985,20 @@ private fun HouseCodeDialogPreview() {
             isLoading = false,
             errorMessage = null,
             onRetry = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun DeleteProductDialogPreview() {
+    MaterialExpressiveTheme(
+        motionScheme = MotionScheme.expressive()
+    ) {
+        DeleteProductDialog(
+            productName = "Leche entera",
+            onConfirm = {},
             onDismiss = {}
         )
     }
