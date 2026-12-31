@@ -93,6 +93,11 @@ interface UserApiService {
 }
 
 interface HouseApiService {
+    @GET("api/house/{id}")
+    suspend fun getHouseById(
+        @Path("id") houseId: Int
+    ): Response<HouseDto>
+
     // Corresponde a [HttpGet("code")] en api/house -> api/house/code?code=...
     @GET("api/house/code")
     suspend fun getHouseByCode(

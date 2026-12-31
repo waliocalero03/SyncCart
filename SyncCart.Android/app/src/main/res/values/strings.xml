@@ -71,9 +71,21 @@
     <!-- Home -->
     <string name="home_default_title">Mis compras</string>
     <string name="home_greeting">Hola, %1$s</string>
+    <string name="home_action_house_code">Código de la casa</string>
     <string name="home_action_refresh">Actualizar lista</string>
     <string name="home_action_logout">Cerrar sesión</string>
     <string name="home_fab_add">Añadir compra</string>
+
+    <string name="home_house_code_dialog_title">Código de tu casa</string>
+    <string name="home_house_code_dialog_subtitle">Comparte este código con las personas de tu hogar para que puedan unirse a la lista.</string>
+    <string name="home_house_code_loading">Cargando código&#8230;</string>
+    <string name="home_house_code_copy">Copiar</string>
+    <string name="home_house_code_copied">Copiado</string>
+    <string name="home_house_code_share">Compartir</string>
+    <string name="home_house_code_close">Cerrar</string>
+    <string name="home_house_code_share_message">¡Únete a mi casa en SyncCart! Usa este código de invitación: %1$s</string>
+    <string name="home_house_code_share_message_with_name">¡Únete a \"%1$s\" en SyncCart! Usa este código de invitación: %2$s</string>
+    <string name="home_house_code_share_chooser">Compartir código de la casa</string>
 
     <string name="home_filter_pending">Pendientes</string>
     <string name="home_filter_all">Todas</string>
@@ -124,6 +136,8 @@
     <string name="error_house_search_failed">Error al buscar la casa (código %1$d)</string>
     <string name="error_house_create_failed">No se pudo crear la casa (código %1$d)</string>
     <string name="error_house_assign_failed">No se pudo asignar la casa a tu usuario (código %1$d)</string>
+    <string name="error_house_code_load_failed">No se pudo obtener el código de la casa (código %1$d)</string>
+    <string name="error_house_code_unavailable">Esta casa no tiene un código disponible</string>
 
     <string name="error_necessity_load_failed">No se pudieron cargar las compras (código %1$d)</string>
     <string name="error_necessity_create_failed">No se pudo guardar el producto (código %1$d)</string>
