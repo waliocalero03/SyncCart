@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="SyncCart.API.IntegrationsTests/SyncCart.API.IntegrationsTests.csproj" Id="f5c1a5af-4060-437d-a9df-6d9b721a6096" />
   <Project Path="SyncCart.API/SyncCart.API.csproj" />
 </Solution>
