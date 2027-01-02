@@ -13,7 +13,7 @@ using System.Net.Http.Json;
 
 namespace SyncCart.API.IntegrationsTests
 {
-    internal class UserControllerTesting : WebApplicationFactory<Program>
+    public class UserControllerTesting : WebApplicationFactory<Program>
     {
         #region Configuration
 
@@ -76,13 +76,10 @@ namespace SyncCart.API.IntegrationsTests
 
             var response = await client.PostAsJsonAsync("/api/user", body);
 
-            const int idCreationUser = 1;
-
             // Results for method
             response.EnsureSuccessStatusCode();
             var matchResponse = await response.Content.ReadFromJsonAsync<CreateUserReponse>();
             matchResponse?.Id_User.Should().BePositive();
-            matchResponse?.Id_User.Should().Equals(idCreationUser);
         }
 
         [Fact]
@@ -118,6 +115,89 @@ namespace SyncCart.API.IntegrationsTests
             responseGet.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
         }
 
+        [Fact]
+        public async Task LoginWithoutUserExists()
+        {
+            var aplication = new UserControllerTesting();
+
+            var loginDto = new LoginDto
+            {
+                Email = "nonexistent@example.com",
+                Password = "WrongPassword123"
+            };
+
+            var client = aplication.CreateClient();
+
+            var response = await client.PostAsJsonAsync("/api/user/login", loginDto);
+            response.StatusCode.Should().Be(System.Net.HttpStatusCode.NotFound);
+        }
+
+        [Fact]
+        public async Task LoginWithUserExistsButDifferentPassword()
+        {
+            var aplication = new UserControllerTesting();
+
+            var createUserDTO = new CreateUserDTO
+            {
+                Email = "nonexistent@example.com",
+                Password = "WrongPassword123"
+            };
+
+            var client = aplication.CreateClient();
+
+            var responsePost = await client.PostAsJsonAsync("/api/user/login", createUserDTO);
+            responsePost.EnsureSuccessStatusCode();
+            responsePost.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+
+            var loginDto = new LoginDto
+            {
+                Email = createUserDTO.Email,
+                Password = "DifferentPassword123"
+            };
+
+            var responseLogin = await client.PostAsJsonAsync("/api/user/login", loginDto);
+            responseLogin.StatusCode.Should().Be(System.Net.HttpStatusCode.Unauthorized);
+
+        }
+
+        [Fact]
+        public async Task LoginSuccesfull()
+        {
+            const string email = "succesfulllogin@example.com";
+            var aplication = new UserControllerTesting();
+
+            var createUserDTO = new CreateUserDTO
+            {
+                Email = email,
+                Password = "Password123"
+            };
+
+            var client = aplication.CreateClient();
+
+            var responsePost = await client.PostAsJsonAsync("/api/user/login", createUserDTO);
+            responsePost.EnsureSuccessStatusCode();
+            responsePost.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+
+            var loginDto = new LoginDto
+            {
+                Email = createUserDTO.Email,
+                Password = createUserDTO.Password
+            };
+
+            var responseLogin = await client.PostAsJsonAsync("/api/user/login", loginDto);
+            responseLogin.EnsureSuccessStatusCode();
+
+            var matchResponse = await responseLogin.Content.ReadFromJsonAsync<UserResponseDTO>();
+            matchResponse?.Id_User.Should().BePositive();
+            matchResponse?.Email.Should().Be(email);
+            matchResponse?.Id_House.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task UpdateUserNotExists()
+        {
+
+        }
 
         #endregion
     }

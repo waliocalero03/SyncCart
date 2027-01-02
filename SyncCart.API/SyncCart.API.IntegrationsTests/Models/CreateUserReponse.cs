@@ -8,7 +8,7 @@ namespace SyncCart.API.IntegrationsTests.Models
 {
     public   class CreateUserReponse
     {
-        [JsonPropertyName("id")]
+        [JsonPropertyName("id_User")]
         public int Id_User { get; set; }
     }
 }
